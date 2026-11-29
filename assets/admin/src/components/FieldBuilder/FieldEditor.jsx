@@ -241,7 +241,8 @@ useEffect( () => {
 			const payload = {
 				...local,
 				conditions: local.conditions,
-				pricing_rules: [],
+				// Keep whatever the Pro Pricing tab wrote; Free never edits this itself.
+				pricing_rules: Array.isArray( local.pricing_rules ) ? local.pricing_rules : [],
 				meta: {
 					...currentMeta,
 					blocks_enabled: isNewField ? isBlockMode : ( currentMeta.blocks_enabled ?? false ),

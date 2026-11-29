@@ -111,3 +111,8 @@
     width: 100%;
 }
 
+/* Hidden by a rule (add-on conditions) or because no field in the section shows. */
+.cecfm-field.cecfm-cond-hidden,
+.cecfm-section.cecfm-section--empty {
+	display: none !important;
+}

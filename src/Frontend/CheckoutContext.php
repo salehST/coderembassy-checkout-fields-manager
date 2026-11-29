@@ -61,6 +61,29 @@ class CheckoutContext {
 			$shipping = (string) WC()->session->get( 'chosen_shipping_methods', array( '' ) )[0];
 		}
 
+		// While the shopper is changing the form (WooCommerce's order review
+		// refresh) or submitting it, what they have just chosen is only in the
+		// request, not yet in the customer or session. Rules must see that.
+		$posted      = $this->postedCheckoutData();
+		$field_vals  = array();
+		foreach ( $posted as $posted_key => $posted_value ) {
+			$field_vals[ (string) $posted_key ] = is_array( $posted_value )
+				? implode( ',', array_map( 'strval', $posted_value ) )
+				: (string) $posted_value;
+		}
+		if ( isset( $posted['payment_method'] ) && is_string( $posted['payment_method'] ) && '' !== $posted['payment_method'] ) {
+			$payment = $posted['payment_method'];
+		}
+		if ( isset( $posted['billing_country'] ) && is_string( $posted['billing_country'] ) && '' !== $posted['billing_country'] ) {
+			$country = strtoupper( $posted['billing_country'] );
+		}
+		if ( isset( $posted['shipping_method'] ) ) {
+			$posted_shipping = is_array( $posted['shipping_method'] ) ? (string) reset( $posted['shipping_method'] ) : (string) $posted['shipping_method'];
+			if ( '' !== $posted_shipping ) {
+				$shipping = $posted_shipping;
+			}
+		}
+
 		return array(
 			// Free has no customer type engine; the add-on answers this filter.
 			'customer_type'   => (string) apply_filters( ExtensionPoints::CURRENT_CUSTOMER_TYPE, '', array( 'source' => 'context' ) ),
@@ -75,7 +98,49 @@ class CheckoutContext {
 			'payment_method'  => $payment,
 			'shipping_method' => $shipping,
 			'coupon_codes'    => array_map( 'strval', $coupon_codes ),
-			'field_values'    => array(),
+			'field_values'    => $field_vals,
 		);
+	}
+
+	/**
+	 * The checkout form values in the current request, sanitised.
+	 *
+	 * Two request shapes carry them: WooCommerce's order review refresh sends
+	 * the whole form URL-encoded in `post_data`; the final submit posts the
+	 * fields directly. Anything else (a normal page view) has none.
+	 *
+	 * Read-only: the result only feeds show/hide and required decisions, it is
+	 * never stored. WooCommerce verifies its own nonce on both requests.
+	 *
+	 * @return array<string, string|array<int, string>>
+	 */
+	private function postedCheckoutData(): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
+		$raw = array();
+		if ( isset( $_POST['post_data'] ) && is_string( $_POST['post_data'] ) ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Parsed, then every value is sanitised below.
+			\parse_str( \wp_unslash( $_POST['post_data'] ), $raw );
+		} elseif ( isset( $_POST['woocommerce-process-checkout-nonce'] ) ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Every value is sanitised below.
+			$raw = \wp_unslash( $_POST );
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		$clean = array();
+		foreach ( $raw as $key => $value ) {
+			if ( ! is_string( $key ) || '' === $key ) {
+				continue;
+			}
+			if ( is_array( $value ) ) {
+				$clean[ $key ] = array_map(
+					static fn ( $v ): string => is_scalar( $v ) ? \sanitize_text_field( (string) $v ) : '',
+					array_values( $value )
+				);
+			} elseif ( is_scalar( $value ) ) {
+				$clean[ $key ] = \sanitize_text_field( (string) $value );
+			}
+		}
+
+		return $clean;
 	}
 }

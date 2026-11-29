@@ -345,8 +345,25 @@ class CheckoutRenderer {
 
 		$hidden_attr = $is_hidden ? ' style="display:none"' : '';
 
+		// A section with fields, none of which shows right now, would leave its
+		// heading standing over nothing. Hide it; the script shows it again as
+		// soon as one of its fields becomes visible.
+		$section_context = $this->buildContext();
+		$section_fields  = 0;
+		$section_shown   = 0;
+		foreach ( $all_fields as $section_field ) {
+			if ( (int) $section_field->section_id !== (int) $section->id ) {
+				continue;
+			}
+			++$section_fields;
+			if ( $this->visibilityResolver->isFieldVisible( $section_field, $section_context ) ) {
+				++$section_shown;
+			}
+		}
+		$empty_class = ( $section_fields > 0 && 0 === $section_shown ) ? ' cecfm-section--empty' : '';
+
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<div class="cecfm-section" id="cecfm-section-' . esc_attr( $section_id_raw ) . '"' . $type_attr . $hidden_attr . '>';
+		echo '<div class="cecfm-section' . $empty_class . '" id="cecfm-section-' . esc_attr( $section_id_raw ) . '"' . $type_attr . $hidden_attr . '>';
 
 		if ( '' !== $section->title ) {
 			$section_title = $this->translateString( (string) $section->title, 'section_title_' . $section->section_key );
@@ -572,6 +589,14 @@ class CheckoutRenderer {
 			if ( '' !== $current_type && ! in_array( $current_type, $slugs, true ) ) {
 				$hidden_style = ' style="display:none"';
 			}
+		}
+
+		// Rules from an add-on (customer type, cart total, country...) decide whether
+		// the field shows at all. A field already hidden by its customer-type
+		// restriction keeps that mechanism; this one is a separate class so the
+		// live script can switch it on and off without fighting the type toggle.
+		if ( '' === $hidden_style && ! $this->visibilityResolver->isFieldVisible( $field, $context ) ) {
+			$classes .= ' cecfm-cond-hidden';
 		}
 
 		if ( ! empty( $field->required_conditions['groups'] ) ) {

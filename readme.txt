@@ -3,7 +3,7 @@ Contributors: codersaleh
 Tags: woocommerce, checkout, custom fields, checkout fields, woocommerce checkout
 Requires at least: 6.0
 Tested up to: 7.0
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -62,6 +62,12 @@ The Pro add-on installs alongside this plugin and requires it — your fields an
 5. Order details — field values saved and displayed on the order
 
 == Changelog ==
+
+= 1.0.5 =
+* Fixed: pricing rules attached to a field were erased every time the field was saved from the field editor, so a fee set up on a field never took effect.
+* Fixed: a field with "show only when" rules was always shown on the checkout. It now follows its rules on the first page load and after each checkout refresh.
+* Fixed: a custom section kept its heading on the checkout even when none of its fields were visible. The heading now hides and returns with the fields.
+* Fixed: rules that look at what the shopper has just chosen (country, payment method, another field) now see the live choice when the checkout form is refreshed or submitted.
 
 = 1.0.4 =
 * Fixed: none of the plugin's front-end styles were applied, because the stylesheet still used an old class prefix that no longer matched the markup. The customer type switcher, custom sections and field descriptions now render as intended.

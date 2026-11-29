@@ -9,6 +9,31 @@
 	var currentType = '';
 
 	/* ---------------------------------------------------------------
+	 * Hide a custom section's heading when none of its fields shows.
+	 *
+	 * Runs after anything that can change which fields are visible: the
+	 * customer-type switcher, a WooCommerce checkout refresh, or an add-on
+	 * announcing it changed the visibility (cecfm_visibility_changed).
+	 * A section with no fields at all is left alone.
+	 * ------------------------------------------------------------- */
+	function syncSections() {
+		$( '.cecfm-section' ).each( function () {
+			var $fields = $( this ).find( '.cecfm-field' );
+			if ( ! $fields.length ) {
+				return;
+			}
+			var anyShown = false;
+			$fields.each( function () {
+				if ( $( this ).css( 'display' ) !== 'none' ) {
+					anyShown = true;
+					return false;
+				}
+			} );
+			$( this ).toggleClass( 'cecfm-section--empty', ! anyShown );
+		} );
+	}
+
+	/* ---------------------------------------------------------------
 	 * Apply customer-type field visibility.
 	 *
 	 * Custom fields: rendered with data-cecfm-types="slug1,slug2" on the
@@ -40,6 +65,8 @@
 			}
 			$( '#' + fieldKey + '_field' ).toggle( types.indexOf( slug ) !== -1 );
 		} );
+
+		syncSections();
 	}
 
 	/* ---------------------------------------------------------------
@@ -86,6 +113,10 @@
 		if ( currentType ) {
 			applyTypeVisibility( currentType );
 		}
+		syncSections();
+
+		// An add-on that shows or hides fields by rule calls this when it is done.
+		$( document.body ).on( 'cecfm_visibility_changed', syncSections );
 
 		// Re-apply after WC rebuilds order-review fragments.
 		// Use currentType (not the DOM) to be safe if WC replaced the switcher HTML.
@@ -94,6 +125,7 @@
 				applyTypeVisibility( currentType );
 			}
 			applyHiddenFields();
+			syncSections();
 		} );
 	} );
 
