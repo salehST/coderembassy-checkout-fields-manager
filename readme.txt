@@ -65,6 +65,7 @@ The Pro version installs alongside this plugin and requires it — your fields a
 
 = 1.0.6 =
 * Fixed: a fatal error at checkout when exactly one custom field is enabled.
+* Fixed: typing in the option fields of a Select, Radio, Multi-select or Checkbox group lost focus after every character, so options could only be typed one letter at a time.
 
 = 1.0.5 =
 * Fixed: pricing rules attached to a field were erased every time the field was saved from the field editor, so a fee set up on a field never took effect.

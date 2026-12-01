@@ -413,9 +413,10 @@ useEffect( () => {
 								items={ ( Array.isArray( local.options ) ? local.options : [] ).map( ( _, idx ) => String( idx ) ) }
 								strategy={ verticalListSortingStrategy }
 							>
+								{ /* Key by position: the inputs are controlled, so a key built from the text would remount the row (and drop focus) on every keystroke. */ }
 								{ ( Array.isArray( local.options ) ? local.options : [] ).map( ( option, idx ) => (
 									<OptionRow
-										key={ `${ idx }-${ option?.value || '' }-${ option?.label || '' }` }
+										key={ idx }
 										idx={ idx }
 										option={ option }
 										onLabelChange={ handleOptionLabel }
