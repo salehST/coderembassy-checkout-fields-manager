@@ -22,7 +22,7 @@ It works with both the classic checkout and the newer block-based checkout, whic
 * Full support for the WooCommerce Checkout block via the Additional Checkout Fields API
 * Works with the classic checkout shortcode too
 * Rename, reorder, or switch off WooCommerce's own built-in checkout fields
-* Private and Company customer types, with an optional type switcher on checkout
+* Private and Company customer types, with a type switcher on checkout
 * Show or hide any field depending on the selected customer type
 * Hidden fields skip validation entirely, so they never block checkout
 * Validation rules: required, email format, and minimum/maximum length or value
@@ -46,12 +46,12 @@ Yes. All field values are saved to the order meta and displayed in the order adm
 Private and Company. Private is always active; Company can be switched on from the Customer Types screen. When both are active a type switcher appears on checkout, and each field can be shown to one type or both.
 
 = Can I create my own customer types? =
-Not in the free plugin — it manages the built-in Private and Company pair. The Pro add-on adds unlimited custom types.
+Not in the free plugin — it manages the built-in Private and Company pair. The Pro version adds unlimited custom types.
 
-= What does the Pro add-on add? =
+= What does the Pro version add? =
 Unlimited custom customer types, conditional logic with ten rule types and AND/OR groups, conditional required rules, a pricing and fee engine, file upload, multi-select and repeater fields, custom sections for grouping fields, saved templates, import/export, an admin checkout preview, analytics, and WPML support.
 
-The Pro add-on installs alongside this plugin and requires it — your fields and settings are never moved or duplicated, and removing Pro leaves all of them intact.
+The Pro version installs alongside this plugin and requires it — your fields and settings are never moved or duplicated, and removing Pro leaves all of them intact.
 
 == Screenshots ==
 
