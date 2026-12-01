@@ -68,6 +68,7 @@ The Pro add-on installs alongside this plugin and requires it — your fields an
 * Fixed: a field with "show only when" rules was always shown on the checkout. It now follows its rules on the first page load and after each checkout refresh.
 * Fixed: a custom section kept its heading on the checkout even when none of its fields were visible. The heading now hides and returns with the fields.
 * Fixed: rules that look at what the shopper has just chosen (country, payment method, another field) now see the live choice when the checkout form is refreshed or submitted.
+* Fixed: a fatal error at checkout when exactly one custom field is enabled. WordPress hands a hook a single object instead of a list when the list has one item, which broke the fee calculation.
 
 = 1.0.4 =
 * Fixed: none of the plugin's front-end styles were applied, because the stylesheet still used an old class prefix that no longer matched the markup. The customer type switcher, custom sections and field descriptions now render as intended.
