@@ -3,7 +3,7 @@ Contributors: codersaleh
 Tags: woocommerce, checkout, custom fields, checkout fields, woocommerce checkout
 Requires at least: 6.0
 Tested up to: 7.0
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -63,12 +63,14 @@ The Pro add-on installs alongside this plugin and requires it — your fields an
 
 == Changelog ==
 
+= 1.0.6 =
+* Fixed: a fatal error at checkout when exactly one custom field is enabled.
+
 = 1.0.5 =
 * Fixed: pricing rules attached to a field were erased every time the field was saved from the field editor, so a fee set up on a field never took effect.
 * Fixed: a field with "show only when" rules was always shown on the checkout. It now follows its rules on the first page load and after each checkout refresh.
 * Fixed: a custom section kept its heading on the checkout even when none of its fields were visible. The heading now hides and returns with the fields.
 * Fixed: rules that look at what the shopper has just chosen (country, payment method, another field) now see the live choice when the checkout form is refreshed or submitted.
-* Fixed: a fatal error at checkout when exactly one custom field is enabled. WordPress hands a hook a single object instead of a list when the list has one item, which broke the fee calculation.
 
 = 1.0.4 =
 * Fixed: none of the plugin's front-end styles were applied, because the stylesheet still used an old class prefix that no longer matched the markup. The customer type switcher, custom sections and field descriptions now render as intended.
@@ -78,8 +80,8 @@ The Pro add-on installs alongside this plugin and requires it — your fields an
 * Fixed: custom field tables failed to create on MySQL 8.0.13 and newer, because TEXT columns carried default values that MySQL rejects. Affected installs repair themselves automatically on update.
 * Fixed: the plugin only ever checked one of its tables when verifying the schema, so a partial install never healed itself.
 * Fixed: developer hooks were registered with an uppercase prefix and never fired. They now use the documented lowercase `cecfm_` names.
-* Changed: the plugin is now the base for an optional Pro add-on. Extension points are documented in `src/ExtensionPoints.php`.
-* Removed: the readme previously listed Import / Export as a feature; it was never present in the free plugin. It is available in the Pro add-on.
+* Changed: the plugin is now the base for the Pro version. Extension points are documented in `src/ExtensionPoints.php`.
+* Removed: the readme previously listed Import / Export as a feature; it was never present in the free plugin. It is available in the Pro version.
 
 = 1.0.1 =
 * Maintenance release.
@@ -88,6 +90,9 @@ The Pro add-on installs alongside this plugin and requires it — your fields an
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.6 =
+Fixes a checkout error when only one custom field is enabled.
 
 = 1.0.4 =
 Restores the plugin's checkout styling, which was not being applied at all, and fixes built-in fields not reappearing when switched back on.
