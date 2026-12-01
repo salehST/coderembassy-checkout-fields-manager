@@ -822,13 +822,28 @@ class CheckoutRenderer {
 		$context = $this->buildContext();
 		$fields  = $this->fieldRepository->findAll( array( 'enabled' => true ) );
 
+		// WordPress's do_action() replaces a first argument that is a one-item
+		// list holding an object with that object, so a store with a single
+		// enabled field would hand listeners a CECFM_Field instead of an array
+		// and any listener typed `array` would fatal. Keying the list by field
+		// key keeps it an array however many fields there are.
+		$keyed = array();
+		foreach ( $fields as $field ) {
+			$key = (string) $field->field_key;
+			if ( '' === $key || is_numeric( $key ) || isset( $keyed[ $key ] ) ) {
+				$key = 'id_' . $field->id;
+			}
+			$keyed[ $key ] = $field;
+		}
+		$fields = $keyed;
+
 		/**
 		 * Add cart fees derived from checkout field values.
 		 *
 		 * Pricing is a Pro capability. This is how the add-on contributes fees
 		 * without the free plugin needing to know its rules.
 		 *
-		 * @param array    $fields  Enabled fields.
+		 * @param array<string, \CoderEmbassy\CheckoutFieldsManager\Models\CECFM_Field> $fields Enabled fields, keyed by field key (always an array).
 		 * @param array    $context Current checkout context.
 		 * @param \WC_Cart $cart    The cart being calculated.
 		 */
